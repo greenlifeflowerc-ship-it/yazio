@@ -1,25 +1,43 @@
-workflows:
-  ios-workflow:
-    name: iOS Build
+# Codemagic sample configuration file
+# More info in https://docs.codemagic.io/yaml/configuration/
 
+workflows:
+  ios-unsigned-build:
+    # Friendly name for the workflow
+    name: iOS Unsigned Build
+
+    # Define the machine type to use for the build
+    # Mac mini M2 is a powerful option for iOS builds
     instance_type: mac_mini_m2
 
+    # Define environment variables for the build
     environment:
+      # Specify the Flutter version to use. 'stable' uses the latest stable release.
+      # You can also pin it to a specific version, e.g., '3.13.0'
+      flutter: stable
+      # Use the latest available Xcode version
       xcode: latest
+      # Use the default CocoaPods version
       cocoapods: default
 
+    # Scripts to execute for the build
     scripts:
-      - name: Get Flutter packages
+      # This block of scripts runs for every build
+      - name: Get Flutter dependencies
         script: |
           flutter pub get
-
-      - name: Install CocoaPods
+      - name: Install iOS dependencies
         script: |
           cd ios && pod install
-
-      - name: Build unsigned IPA
+      - name: Build unsigned IPA for iOS
         script: |
           flutter build ipa --release --no-codesign
 
+    # Define the artifacts to be generated from the build
     artifacts:
+      # Path to the generated .ipa file
       - build/ios/ipa/*.ipa
+      # Path to the application archive
+      - build/ios/archive/*.xcarchive
+      # Path to Xcode build logs
+      - $HOME/Library/Logs/xcodebuild.log
